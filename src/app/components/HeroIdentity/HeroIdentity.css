@@ -1,0 +1,54 @@
+.heroIdentity{
+    position:relative;
+    width:100%;
+    max-width:520px;
+}
+
+.identity-svg{
+    width:100%;
+    height:auto;
+    display:block;
+
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+.identity-row{
+
+    font-family:
+        "JetBrains Mono",
+        monospace;
+
+    font-weight:700;
+
+    letter-spacing:1.6px;
+
+    user-select:none;
+
+    pointer-events:none;
+
+}
+
+.scan-line{
+
+    animation:scan 5s linear infinite;
+
+}
+
+@keyframes scan{
+
+    from{
+
+        transform:translateY(-140px);
+
+    }
+
+    to{
+
+        transform:translateY(900px);
+
+    }
+
+}

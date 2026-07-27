@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'export',
+    experimental: {
+      cpus: 1,
+    },
     images: {
       loader: 'custom',
       loaderFile: './loader.js',
@@ -14,6 +16,10 @@ const nextConfig = {
         
           protocol: "https",
           hostname: "i.ibb.co",
+        },
+        {
+          protocol: "https",
+          hostname: "res.cloudinary.com",
         },
       ],
     },
