@@ -15,7 +15,7 @@ export default async function HomePage() {
     <TrackView page="/" />
     <section className="hero page-shell" id="home">
       <div className="hero-grid">
-        <Reveal><div className="eyebrow">{profile.eyebrow}</div><h1>Building the <em>useful</em> future.</h1><p className="hero-copy">{profile.intro} {profile.about.split(".")[0]}.</p><div className="hero-actions"><Link href="/portfolio" className="button">Explore my work <FiArrowUpRight /></Link><Link href="/contact" className="button button--ghost">Start a conversation <FiArrowDownRight /></Link></div></Reveal>
+        <Reveal><div className="eyebrow">{profile.eyebrow}</div><h1>Building the <em>useful</em> future.</h1><p className="hero-copy">{profile.intro} {profile.about.split(".")[0]}.</p><div className="hero-actions"><Link href="/portfolio" className="button">Explore my work <FiArrowUpRight /></Link>{profile?.resume ? <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="button button--ghost">Inspect Biodata <FiArrowDownRight /></a> : <Link href="/contact" className="button button--ghost">Start a conversation <FiArrowDownRight /></Link>}</div></Reveal>
         {/* <Reveal delay={.15}><div className="hero-art" aria-label="Abstract graphic representing a connected product system"><div className="hero-art__grid"><div className="hero-art__top"><span>System / 001</span><span>28° 36' N</span></div><div className="hero-art__orb" /><div className="hero-art__bottom"><span>MK</span><small>Interface, infrastructure, and the space between.</small></div></div></div></Reveal> */}
         <HeroIdentity profile={profile}/>
       </div>

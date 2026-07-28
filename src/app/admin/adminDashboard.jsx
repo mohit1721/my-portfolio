@@ -14,7 +14,22 @@ function AnalyticsList({ title, items = [] }) {
 }
 
 function AssetRow({ kind, title, subtitle, image, onUploaded }) {
-  return <div className="asset-row"><div className={`asset-preview asset-preview--${kind}`} style={image ? { backgroundImage: `url(${image})` } : undefined} aria-label={image ? `${title} image` : "No image uploaded"} /><div className="asset-row__copy"><strong>{title}</strong><span>{subtitle}</span><AssetUpload kind={kind} onUploaded={onUploaded} /></div></div>;
+  let previewUrl = image;
+  let displayName = subtitle;
+  
+  if (kind === "resume" && image) {
+    if (image.toLowerCase().endsWith(".pdf") && image.includes("cloudinary.com")) {
+      previewUrl = image.replace(/\.pdf$/i, ".jpg");
+    }
+    if (subtitle && subtitle !== "Upload PDF or image") {
+      displayName = `Current: ${subtitle}`;
+    } else {
+      const fileName = image.split('/').pop();
+      displayName = `Current: ${fileName.substring(0, 30)}${fileName.length > 30 ? '...' : ''}`;
+    }
+  }
+
+  return <div className="asset-row"><div className={`asset-preview asset-preview--${kind}`} style={previewUrl ? { backgroundImage: `url(${previewUrl})` } : undefined} aria-label={previewUrl ? `${title} preview` : "No file uploaded"} /><div className="asset-row__copy"><strong>{title}</strong><span>{displayName}</span><AssetUpload kind={kind} onUploaded={onUploaded} /></div></div>;
 }
 
 export default function AdminDashboard({ email }) {
@@ -56,10 +71,14 @@ export default function AdminDashboard({ email }) {
     } catch (saveError) { setError(saveError.message || "Invalid JSON. Nothing was saved."); }
   }
 
-  async function saveAsset(kind, index, url) {
+  async function saveAsset(kind, index, url, originalFilename) {
     const next = cloneContent(content);
     if (kind === "project") next.projects[index].image = url;
     if (kind === "experience") next.experience[index].logo = url;
+    if (kind === "resume") {
+      next.profile.resume = url;
+      if (originalFilename) next.profile.resumeName = originalFilename;
+    }
     await saveContent(next);
     setStatus("Asset uploaded, optimized, and saved.");
   }
@@ -79,7 +98,7 @@ export default function AdminDashboard({ email }) {
       <div className="admin-panel"><h2>Recent activity</h2><div className="admin-table"><table><thead><tr><th>Event</th><th>Page / project</th><th>Device</th><th>When</th></tr></thead><tbody>{(analytics?.recent || []).length ? analytics.recent.map((item, index) => <tr key={`${item.createdAt}-${index}`}><td>{item.type}</td><td>{item.project || item.page || "—"}</td><td>{item.device || "—"}</td><td>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</td></tr>) : <tr><td colSpan="4">No activity yet. Open the public site to seed the first view.</td></tr>}</tbody></table></div></div>
     </>}
 
-    {tab === "content" && <div className="admin-panel"><h2>Portfolio content</h2><p className="muted-copy">Upload assets here or edit the validated content document below. Project thumbnails are optimized for cards; company logos are fitted into a small transparent-safe square.</p><div className="asset-manager"><div><h3>Project thumbnails</h3>{content.projects.map((project, index) => <AssetRow key={project.id} kind="project" title={project.title} subtitle="1200 × 760 card image" image={project.image} onUploaded={(url) => saveAsset("project", index, url)} />)}</div><div><h3>Experience logos</h3>{content.experience.map((item, index) => <AssetRow key={`${item.company}-${index}`} kind="experience" title={item.company} subtitle="160 × 160 transparent-safe mark" image={item.logo} onUploaded={(url) => saveAsset("experience", index, url)} />)}</div></div><textarea value={draft} onChange={(event) => setDraft(event.target.value)} style={{ width: "100%", minHeight: 580, padding: 18, background: "var(--bg)", color: "var(--text)", border: "1px solid color-mix(in srgb, var(--text) 20%, transparent)", fontFamily: "monospace", fontSize: 12 }} spellCheck="false" /><button className="button" style={{ marginTop: 18 }} onClick={() => saveContent()}>Save content</button></div>}
+    {tab === "content" && <div className="admin-panel"><h2>Portfolio content</h2><p className="muted-copy">Upload assets here or edit the validated content document below. Project thumbnails are optimized for cards; company logos are fitted into a small transparent-safe square.</p><div className="asset-manager"><div><h3>Profile assets</h3><AssetRow kind="resume" title="Resume" subtitle={content.profile?.resumeName || "Upload PDF or image"} image={content.profile?.resume || null} onUploaded={(url, originalFilename) => saveAsset("resume", null, url, originalFilename)} /></div><div><h3>Project thumbnails</h3>{content.projects.map((project, index) => <AssetRow key={project.id} kind="project" title={project.title} subtitle="1200 × 760 card image" image={project.image} onUploaded={(url) => saveAsset("project", index, url)} />)}</div><div><h3>Experience logos</h3>{content.experience.map((item, index) => <AssetRow key={`${item.company}-${index}`} kind="experience" title={item.company} subtitle="160 × 160 transparent-safe mark" image={item.logo} onUploaded={(url) => saveAsset("experience", index, url)} />)}</div></div><textarea value={draft} onChange={(event) => setDraft(event.target.value)} style={{ width: "100%", minHeight: 580, padding: 18, background: "var(--bg)", color: "var(--text)", border: "1px solid color-mix(in srgb, var(--text) 20%, transparent)", fontFamily: "monospace", fontSize: 12 }} spellCheck="false" /><button className="button" style={{ marginTop: 18 }} onClick={() => saveContent()}>Save content</button></div>}
 
     {tab === "theme" && <div className="admin-panel"><h2>Visual direction</h2><p className="muted-copy">Presets are stored as tokens so layout and content stay stable while the expression changes.</p><div className="admin-grid">{Object.entries(themeRegistry).map(([key, item]) => <button key={key} className="stat-card" onClick={() => saveContent({ ...content, theme: key })} style={{ textAlign: "left", cursor: "pointer", borderColor: content.theme === key ? "var(--primary)" : undefined }}><span className="stat-card__label">{item.label}</span><strong style={{ fontSize: 24 }}>{key}</strong></button>)}</div></div>}
   </div></div>;

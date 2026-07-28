@@ -33,7 +33,7 @@ export async function getCachedContent() {
 export async function saveCachedContent(next) {
   globalThis.__portfolioContentCache = next;
   if (await connectToDatabase()) {
-    await Portfolio.findOneAndUpdate({ key: "main" }, { key: "main", content: next }, { upsert: true, new: true });
+    await Portfolio.findOneAndUpdate({ key: "main" }, { key: "main", content: next }, { upsert: true, returnDocument: 'after' });
   }
   revalidateTag(CONTENT_TAG);
   return next;
