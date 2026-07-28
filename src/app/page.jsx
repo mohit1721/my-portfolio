@@ -1,6 +1,5 @@
 /* eslint-disable react/no-unescaped-entities */
 import Link from "next/link";
-import Image from "next/image";
 import { FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
 import { getCachedContent } from "../lib/contentStore";
 import { ProjectCard, Reveal,SectionLabel, SocialLinks } from "./components/portfolioUI";

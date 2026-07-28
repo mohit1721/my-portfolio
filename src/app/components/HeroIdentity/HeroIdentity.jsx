@@ -16,3 +16,4 @@ export default function HeroIdentity({ profile }) {
     </motion.div>
   );
 }
+

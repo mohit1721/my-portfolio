@@ -2,6 +2,8 @@
     position: relative;
     width: 100%;
     max-width: 520px;
+    overflow: hidden;
+    border-radius: 20px;
 }
 
 .identity-svg {
@@ -32,23 +34,18 @@
 }
 
 .scan-line {
-
-    animation: scan 5s linear infinite;
-
+    animation: scan 6s linear infinite;
+    will-change: transform;
 }
 
 @keyframes scan {
-
-    from {
-
-        transform: translateY(-140px);
-
+    0% {
+        transform: translateY(0) translateZ(0);
     }
-
-    to {
-
-        transform: translateY(900px);
-
+    100% {
+        transform: translateY(920px) translateZ(0);
     }
-
 }
+
+
+
