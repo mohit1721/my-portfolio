@@ -1,13 +1,13 @@
-.heroIdentity{
-    position:relative;
-    width:100%;
-    max-width:520px;
+.heroIdentity {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
 }
 
-.identity-svg{
-    width:100%;
-    height:auto;
-    display:block;
+.identity-svg {
+    width: 100%;
+    height: auto;
+    display: block;
 
     user-select: none;
     -webkit-user-select: none;
@@ -15,39 +15,39 @@
     -ms-user-select: none;
 }
 
-.identity-row{
+.identity-row {
 
     font-family:
         "JetBrains Mono",
         monospace;
 
-    font-weight:700;
+    font-weight: 700;
 
-    letter-spacing:1.6px;
+    letter-spacing: 2.4px;
 
-    user-select:none;
+    user-select: none;
 
-    pointer-events:none;
-
-}
-
-.scan-line{
-
-    animation:scan 5s linear infinite;
+    pointer-events: none;
 
 }
 
-@keyframes scan{
+.scan-line {
 
-    from{
+    animation: scan 5s linear infinite;
 
-        transform:translateY(-140px);
+}
+
+@keyframes scan {
+
+    from {
+
+        transform: translateY(-140px);
 
     }
 
-    to{
+    to {
 
-        transform:translateY(900px);
+        transform: translateY(900px);
 
     }
 
