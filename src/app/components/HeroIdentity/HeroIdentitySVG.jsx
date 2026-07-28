@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 
 const getTokens = (profile) =>
   [
@@ -39,7 +39,7 @@ const getTokens = (profile) =>
     "PROBLEM SOLVING",
   ].filter(Boolean);
 
-const buildLine = (profile, rowIndex) => {
+const buildLine = (profile, rowIndex, maxChars = 380) => {
   const tokens = getTokens(profile);
   const len = tokens.length;
 
@@ -47,7 +47,7 @@ const buildLine = (profile, rowIndex) => {
   let start = (rowIndex * 3) % len;
   const reverse = rowIndex % 4 === 2;
 
-  while (line.length < 3200) {
+  while (line.length < maxChars) {
     const chunk = [];
 
     for (let i = 0; i < len; i++) {
@@ -66,10 +66,13 @@ const buildLine = (profile, rowIndex) => {
   return line;
 };
 
-const rows = (profile) => {
-  return Array.from({ length: 65 }, (_, i) => {
-    const opacity = Math.max(0.08, 0.9 - i * 0.012);
-    const y = 15 + i * 11;
+const renderRows = (profile, isMobile) => {
+  const rowCount = isMobile ? 25 : 65;
+  const maxChars = isMobile ? 180 : 380;
+
+  return Array.from({ length: rowCount }, (_, i) => {
+    const opacity = Math.max(0.08, 0.9 - i * (isMobile ? 0.03 : 0.012));
+    const y = 15 + i * (isMobile ? 26 : 11);
 
     const path = `
 M -260 ${y}
@@ -84,7 +87,7 @@ C 430 ${y + 200}
   700 ${y + 320}
 `;
 
-    const t = i / 69;
+    const t = i / (rowCount + 4);
     const fontSize = 11 - t * 7;
 
     return (
@@ -104,7 +107,7 @@ C 430 ${y + 200}
             href={`#curve-${i}`}
             startOffset={`${-180 + i * 3}px`}
           >
-            {buildLine(profile, i)}
+            {buildLine(profile, i, maxChars)}
           </textPath>
         </text>
       </g>
@@ -216,7 +219,17 @@ C 430 ${y + 200}
 // };
 
 export default function HeroIdentitySVG({ profile }) {
-  const randomRows = useMemo(() => rows(profile), [profile]);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 719px)");
+    setIsMobile(media.matches);
+    const listener = (e) => setIsMobile(e.matches);
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, []);
+
+  const randomRows = useMemo(() => renderRows(profile, isMobile), [profile, isMobile]);
 
   return (
     <svg
