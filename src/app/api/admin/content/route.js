@@ -3,8 +3,60 @@ import { z } from "zod";
 import { requireAdmin } from "../../../../lib/auth";
 import { getCachedContent, saveCachedContent } from "../../../../lib/contentStore";
 
-const contentSchema = z.object({ profile: z.object({ name: z.string().min(1), role: z.string().min(1), eyebrow: z.string(), intro: z.string(), about: z.string(), location: z.string(), email: z.string().email(), resume: z.string().url() }), skills: z.array(z.string()), experience: z.array(z.object({ period: z.string(), title: z.string(), company: z.string(), text: z.string(), logo: z.string().url().or(z.literal("")).optional() })), projects: z.array(z.object({ id: z.string(), number: z.string(), title: z.string(), type: z.string(), description: z.string(), tech: z.array(z.string()), image: z.string().url(), link: z.string().url() })), socials: z.array(z.object({ label: z.string(), href: z.string().url() })), theme: z.string() });
+const contentSchema = z.object({
+  profile: z
+    .object({
+      name: z.string().min(1),
+      role: z.string().min(1),
+      eyebrow: z.string(),
+      intro: z.string(),
+      about: z.string(),
+      location: z.string(),
+      email: z.string().email(),
+      resume: z.string().url(),
+    })
+    .passthrough(),
 
+  skills: z.array(z.string()),
+
+  experience: z.array(
+    z
+      .object({
+        period: z.string(),
+        title: z.string(),
+        company: z.string(),
+        text: z.string(),
+        logo: z.string().url().or(z.literal("")).optional(),
+      })
+      .passthrough()
+  ),
+
+  projects: z.array(
+    z
+      .object({
+        id: z.string(),
+        number: z.string(),
+        title: z.string(),
+        type: z.string(),
+        description: z.string(),
+        tech: z.array(z.string()),
+        image: z.string().url(),
+        link: z.string().url(),
+      })
+      .passthrough()
+  ),
+
+  socials: z.array(
+    z
+      .object({
+        label: z.string(),
+        href: z.string().url(),
+      })
+      .passthrough()
+  ),
+
+  theme: z.string(),
+}).passthrough();
 export async function GET() {
   try { await requireAdmin(); return NextResponse.json(await getCachedContent()); } catch { return NextResponse.json({ error: "Unauthorized" }, { status: 401 }); }
 }
